@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block titulo %}Reportes{% endblock %}
+{% block contenido %}
+<h3 class="mb-3">Reportes</h3>
+
+<h5>Ranking de categorias por prestamos</h5>
+<div class="card shadow-sm mb-4">
+  <table class="table table-hover mb-0 align-middle">
+    <thead class="table-light">
+      <tr><th>Posicion</th><th>Categoria</th><th>Total de prestamos</th></tr>
+    </thead>
+    <tbody>
+    {% for r in ranking %}
+      <tr><td>{{ r.Posicion }}</td><td>{{ r.Nombre }}</td><td>{{ r.TotalPrestamos }}</td></tr>
+    {% empty %}
+      <tr><td colspan="3" class="text-center text-muted py-4">Aun no hay prestamos.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h5>Prestamos por categoria y mes</h5>
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Categoria</th>
+          {% for m in meses %}<th class="text-center">{{ m|slice:":3" }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+      {% for f in pivot %}
+        <tr>
+          <td>{{ f.categoria }}</td>
+          {% for v in f.valores %}<td class="text-center">{{ v }}</td>{% endfor %}
+        </tr>
+      {% empty %}
+        <tr><td colspan="13" class="text-center text-muted py-4">Aun no hay prestamos.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block titulo %}Reserva {{ reserva.Folio }}{% endblock %}
+{% block contenido %}
+<a class="text-decoration-none" href="{% url 'reservas_lista' %}">&larr; Volver a reservas</a>
+
+<div class="card shadow-sm my-3">
+  <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h4 class="mb-1">Folio {{ reserva.Folio }}
+        <span class="badge ms-2
+          {% if reserva.Estado == 'Confirmada' %}text-bg-success
+          {% elif reserva.Estado == 'Solicitada' %}text-bg-warning
+          {% elif reserva.Estado == 'Finalizada' %}text-bg-dark
+          {% else %}text-bg-secondary{% endif %}">{{ reserva.Estado }}</span>
+      </h4>
+      <div class="text-muted">{{ reserva.Solicitante }} ({{ reserva.Correo }})</div>
+      <div>{{ reserva.Inicio|date:"d/m/Y H:i" }} &rarr; {{ reserva.Fin|date:"d/m/Y H:i" }}</div>
+    </div>
+    <div class="d-flex gap-2">
+    {% if reserva.Estado == 'Solicitada' %}
+    <form method="post" action="{% url 'reserva_confirmar' reserva.IdReserva %}">
+      {% csrf_token %}
+      <button class="btn btn-success">Confirmar reserva</button>
+    </form>
+    {% endif %}
+    {% if reserva.Estado == 'Solicitada' or reserva.Estado == 'Confirmada' %}
+    <form method="post" action="{% url 'reserva_cancelar' reserva.IdReserva %}" onsubmit="return confirm('Cancelar esta reserva?');">
+      {% csrf_token %}
+      <button class="btn btn-outline-danger">Cancelar reserva</button>
+    </form>
+    {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <table class="table mb-0 align-middle">
+    <thead class="table-light"><tr><th>Equipo</th><th>Categoria</th><th>Cantidad</th><th>Estado del equipo</th><th>Entrega</th><th>Devolucion</th><th style="width:34%">Accion</th></tr></thead>
+    <tbody>
+    {% for e in equipos %}
+      <tr>
+        <td>{{ e.Inventario }}</td>
+        <td>{{ e.Categoria }}</td>
+        <td>{{ e.Cantidad }}</td>
+        <td><span class="badge
+          {% if e.EstadoEquipo == 'Disponible' %}text-bg-success
+          {% elif e.EstadoEquipo == 'Prestado' %}text-bg-primary
+          {% elif e.EstadoEquipo == 'En revision' %}text-bg-warning
+          {% else %}text-bg-secondary{% endif %}">{{ e.EstadoEquipo }}</span></td>
+        <td>{% if e.Entrega %}{{ e.Entrega|date:"d/m/Y H:i" }}{% else %}&mdash;{% endif %}</td>
+        <td>{% if e.Devolucion %}{{ e.Devolucion|date:"d/m/Y H:i" }}{% else %}&mdash;{% endif %}</td>
+        <td>
+          {% if e.IdPrestamo is None %}
+            {% if reserva.Estado == 'Confirmada' %}
+              <form method="post" action="{% url 'equipo_entregar' reserva.IdReserva e.IdDetalle %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-primary">Entregar</button>
+              </form>
+            {% else %}
+              <span class="text-muted small">Primero confirma la reserva</span>
+            {% endif %}
+          {% elif e.Devolucion is None %}
+            <form method="post" action="{% url 'equipo_devolver' reserva.IdReserva e.IdPrestamo %}" class="d-flex gap-2">
+              {% csrf_token %}
+              <input name="descripcion" maxlength="500" class="form-control form-control-sm" placeholder="Dano u observacion (opcional)">
+              <button class="btn btn-sm btn-outline-primary text-nowrap">Recibir</button>
+            </form>
+          {% else %}
+            <span class="text-muted small">Devuelto</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="text-muted small mt-2">Si escribes una descripcion al recibir, se registra una incidencia (cifrada) y el equipo queda <strong>En revision</strong>.</p>
+{% endblock %}

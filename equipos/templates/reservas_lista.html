@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block titulo %}Reservas{% endblock %}
+{% block contenido %}
+<h3 class="mb-3">Reservas</h3>
+
+<div class="mb-3">
+  <a class="btn btn-sm {% if not estado %}btn-dark{% else %}btn-outline-dark{% endif %}" href="{% url 'reservas_lista' %}">Todas</a>
+  {% for e in estados %}
+    <a class="btn btn-sm {% if estado == e %}btn-dark{% else %}btn-outline-dark{% endif %}" href="?estado={{ e }}">{{ e }}</a>
+  {% endfor %}
+</div>
+
+<div class="card shadow-sm">
+  <table class="table table-hover mb-0 align-middle">
+    <thead class="table-light"><tr><th>Folio</th><th>Solicitante</th><th>Inicio</th><th>Fin</th><th>Equipos</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for r in reservas %}
+      <tr>
+        <td>{{ r.Folio }}</td>
+        <td>{{ r.Solicitante }}</td>
+        <td>{{ r.Inicio|date:"d/m/Y H:i" }}</td>
+        <td>{{ r.Fin|date:"d/m/Y H:i" }}</td>
+        <td>{{ r.Equipos }}</td>
+        <td><span class="badge
+          {% if r.Estado == 'Confirmada' %}text-bg-success
+          {% elif r.Estado == 'Solicitada' %}text-bg-warning
+          {% elif r.Estado == 'Finalizada' %}text-bg-dark
+          {% else %}text-bg-secondary{% endif %}">{{ r.Estado }}</span></td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'reserva_detalle' r.IdReserva %}">Abrir</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="text-center text-muted py-4">No hay reservas.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

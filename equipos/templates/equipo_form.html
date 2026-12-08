@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block titulo %}Nuevo equipo{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h4 class="mb-3">Nuevo equipo</h4>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Numero de inventario</label>
+            <input name="inventario" maxlength="30" class="form-control" value="{{ request.POST.inventario }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Categoria</label>
+            <select name="categoria" class="form-select" required>
+              {% for c in categorias %}
+                <option value="{{ c.IdCategoria }}">{{ c.Nombre }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Stock (unidades)</label>
+            <input type="number" name="stock" min="0" max="100000" value="{{ request.POST.stock|default:'1' }}" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Estado inicial</label>
+            <select name="estado" class="form-select">
+              <option>Disponible</option>
+              <option>Baja</option>
+            </select>
+          </div>
+          <button class="btn btn-primary">Guardar</button>
+          <a class="btn btn-link" href="{% url 'equipos_lista' %}">Cancelar</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

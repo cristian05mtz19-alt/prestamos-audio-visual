@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<div class="mb-4">
+  <h3 class="mb-1">Hola, {{ user.username }}</h3>
+  <p class="text-muted mb-0">Rol: <strong>{{ rol|default:"Sin rol" }}</strong> &middot; Sistema de prestamo de equipo audiovisual</p>
+</div>
+
+{% if rol == 'Administrador' or rol == 'Encargado' %}
+
+  
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="card stat shadow-sm"><div class="card-body">
+        <div class="stat-num">{{ total_equipos }}</div><div class="text-muted">Equipos registrados</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat shadow-sm"><div class="card-body">
+        <div class="stat-num">{{ prestamos_activos }}</div><div class="text-muted">Prestamos activos</div>
+      </div></div>
+    </div>
+    {% if rol == 'Administrador' %}
+    <div class="col-6 col-lg-3">
+      <div class="card stat shadow-sm"><div class="card-body">
+        <div class="stat-num">{{ total_categorias }}</div><div class="text-muted">Categorias</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat shadow-sm"><div class="card-body">
+        <div class="stat-num">{{ total_solicitantes }}</div><div class="text-muted">Solicitantes</div>
+      </div></div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white fw-semibold">Equipos por estado</div>
+        <ul class="list-group list-group-flush">
+          {% for estado, total in equipos_estado %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            {{ estado }}
+            <span class="badge rounded-pill
+              {% if estado == 'Disponible' %}text-bg-success
+              {% elif estado == 'Prestado' %}text-bg-primary
+              {% elif estado == 'En revision' %}text-bg-warning
+              {% else %}text-bg-secondary{% endif %}">{{ total }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white fw-semibold">Reservas por estado</div>
+        <ul class="list-group list-group-flush">
+          {% for estado, total in reservas_estado %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            {{ estado }}
+            <span class="badge rounded-pill text-bg-dark">{{ total }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold">Proximas reservas</div>
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr><th>Folio</th><th>Solicitante</th><th>Inicio</th><th>Fin</th><th>Equipos</th><th>Estado</th></tr>
+      </thead>
+      <tbody>
+      {% for r in proximas %}
+        <tr>
+          <td>{{ r.Folio }}</td>
+          <td>{{ r.Solicitante }}</td>
+          <td>{{ r.Inicio|date:"d/m/Y H:i" }}</td>
+          <td>{{ r.Fin|date:"d/m/Y H:i" }}</td>
+          <td>{{ r.Equipos }}</td>
+          <td><span class="badge {% if r.Estado == 'Confirmada' %}text-bg-success{% else %}text-bg-warning{% endif %}">{{ r.Estado }}</span></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No hay reservas proximas.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if rol == 'Administrador' %}
+  <div class="row g-3">
+    <div class="col-md-6"><a class="card text-decoration-none shadow-sm accion" href="{% url 'equipos_lista' %}"><div class="card-body"><h5 class="mb-1">Gestionar equipos</h5><p class="mb-0 text-muted">Catalogo y estado de cada unidad.</p></div></a></div>
+    <div class="col-md-6"><a class="card text-decoration-none shadow-sm accion" href="{% url 'categorias' %}"><div class="card-body"><h5 class="mb-1">Gestionar categorias</h5><p class="mb-0 text-muted">Audio, video e iluminacion.</p></div></a></div>
+  </div>
+  {% else %}
+  <a class="card text-decoration-none shadow-sm accion" href="{% url 'reservas_lista' %}"><div class="card-body"><h5 class="mb-1">Reservas</h5><p class="mb-0 text-muted">Confirmar reservas, entregar y recibir equipos.</p></div></a>
+  {% endif %}
+
+{% elif rol == 'Solicitante' %}
+  <div class="row g-3">
+    <div class="col-md-6"><a class="card text-decoration-none shadow-sm accion" href="{% url 'reserva_nueva' %}"><div class="card-body"><h5 class="mb-1">Nueva reserva</h5><p class="mb-0 text-muted">Elige los equipos y el periodo.</p></div></a></div>
+    <div class="col-md-6"><a class="card text-decoration-none shadow-sm accion" href="{% url 'mis_reservas' %}"><div class="card-body"><h5 class="mb-1">Mis reservas</h5><p class="mb-0 text-muted">Tus solicitudes y tus movimientos.</p></div></a></div>
+  </div>
+{% else %}
+  <div class="alert alert-warning">Tu usuario no tiene un rol asignado. Pide al Administrador que te agregue a un grupo.</div>
+{% endif %}
+{% endblock %}

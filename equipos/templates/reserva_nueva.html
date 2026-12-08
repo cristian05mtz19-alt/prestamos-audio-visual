@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block titulo %}Nueva reserva{% endblock %}
+{% block contenido %}
+<h3 class="mb-3">Nueva reserva</h3>
+<form method="post">
+  {% csrf_token %}
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card shadow-sm"><div class="card-body">
+        <h5>Periodo</h5>
+        <div class="mb-3">
+          <label class="form-label">Inicio</label>
+          <input type="datetime-local" name="inicio" class="form-control" value="{{ inicio }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Fin</label>
+          <input type="datetime-local" name="fin" class="form-control" value="{{ fin }}" required>
+        </div>
+        <p class="text-muted small mb-0">El fin debe ser posterior al inicio. La reserva queda <strong>Solicitada</strong> hasta que el encargado la confirme.</p>
+      </div></div>
+    </div>
+
+    <div class="col-md-8">
+      <div class="card shadow-sm"><div class="card-body">
+        <h5>Equipos <small class="text-muted fs-6">(elige hasta {{ maximo }} y la cantidad de cada uno)</small></h5>
+        {% regroup equipos by Categoria as grupos %}
+        {% for grupo in grupos %}
+          <div class="fw-semibold mt-3 mb-1">{{ grupo.grouper }}</div>
+          {% for e in grupo.list %}
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <div class="form-check mb-0 flex-grow-1">
+                <input class="form-check-input" type="checkbox" name="equipos" value="{{ e.IdEquipo }}" id="e{{ e.IdEquipo }}"
+                  {% if e.Estado != 'Disponible' or e.Libres < 1 %}disabled{% endif %}
+                  {% if e.IdEquipo|stringformat:"d" in elegidos %}checked{% endif %}>
+                <label class="form-check-label" for="e{{ e.IdEquipo }}">
+                  {{ e.Inventario }}
+                  <span class="text-muted small">Disponibles: {{ e.Libres }} de {{ e.Stock }}</span>
+                  {% if e.Estado != 'Disponible' %}<span class="badge text-bg-secondary">{{ e.Estado }}</span>{% elif e.Libres < 1 %}<span class="badge text-bg-secondary">Agotado</span>{% endif %}
+                </label>
+              </div>
+              <input type="number" name="cantidad_{{ e.IdEquipo }}" value="{{ e.Cantidad }}" min="1" max="{{ e.Libres }}"
+                class="form-control form-control-sm" style="width:5.5rem" aria-label="Cantidad de {{ e.Inventario }}"
+                {% if e.Estado != 'Disponible' or e.Libres < 1 %}disabled{% endif %}>
+            </div>
+          {% endfor %}
+        {% empty %}
+          <p class="text-muted">No hay equipos reservables.</p>
+        {% endfor %}
+      </div></div>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <button class="btn btn-primary">Solicitar reserva</button>
+    <a class="btn btn-link" href="{% url 'mis_reservas' %}">Cancelar</a>
+  </div>
+</form>
+<script>
+  
+  (function () {
+    var inicio = document.querySelector('input[name="inicio"]');
+    var fin = document.querySelector('input[name="fin"]');
+    var p = function (x) { return String(x).padStart(2, '0'); };
+    var ahora = new Date();
+    var minimo = ahora.getFullYear() + '-' + p(ahora.getMonth() + 1) + '-' + p(ahora.getDate()) + 'T' + p(ahora.getHours()) + ':' + p(ahora.getMinutes());
+    inicio.min = minimo;
+    fin.min = minimo;
+    inicio.addEventListener('change', function () {
+      if (inicio.value) fin.min = inicio.value;
+    });
+  })();
+</script>
+{% endblock %}

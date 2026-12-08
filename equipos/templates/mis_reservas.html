@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block titulo %}Mis reservas{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Mis reservas</h3>
+  <a class="btn btn-primary" href="{% url 'reserva_nueva' %}">Nueva reserva</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <table class="table table-hover mb-0 align-middle">
+    <thead class="table-light"><tr><th>Folio</th><th>Equipos</th><th>Inicio</th><th>Fin</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for r in reservas %}
+      <tr>
+        <td>{{ r.Folio }}</td>
+        <td>{{ r.Equipos }}</td>
+        <td>{{ r.Inicio|date:"d/m/Y H:i" }}</td>
+        <td>{{ r.Fin|date:"d/m/Y H:i" }}</td>
+        <td><span class="badge
+          {% if r.Estado == 'Confirmada' %}text-bg-success
+          {% elif r.Estado == 'Solicitada' %}text-bg-warning
+          {% elif r.Estado == 'Finalizada' %}text-bg-dark
+          {% else %}text-bg-secondary{% endif %}">{{ r.Estado }}</span></td>
+        <td class="text-end">
+          {% if r.Estado == 'Solicitada' or r.Estado == 'Confirmada' %}
+          <form method="post" action="{% url 'reserva_cancelar_propia' r.IdReserva %}" onsubmit="return confirm('Cancelar esta reserva?');">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger">Cancelar</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="text-center text-muted py-4">Aun no tienes reservas.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h5 class="mb-3">Mis movimientos</h5>
+<div class="card shadow-sm">
+  <table class="table mb-0 align-middle">
+    <thead class="table-light"><tr><th>Folio</th><th>Equipo</th><th>Entrega</th><th>Devolucion</th></tr></thead>
+    <tbody>
+    {% for m in movimientos %}
+      <tr>
+        <td>{{ m.Folio }}</td>
+        <td>{{ m.Inventario }}</td>
+        <td>{{ m.Entrega|date:"d/m/Y H:i" }}</td>
+        <td>{% if m.Devolucion %}{{ m.Devolucion|date:"d/m/Y H:i" }}{% else %}<span class="badge text-bg-primary">En tu custodia</span>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" class="text-center text-muted py-4">Sin movimientos todavia.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
